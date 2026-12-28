@@ -1,156 +1,153 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Memory Quiz Game</title>
-    <link rel="stylesheet" href="css/styles.css">
-    
-      
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galactic Recall Quiz Game</title>
+  <style>
+    /* Zero-specificity reset: anything in styles.css overrides it */
+    :where(button.menu-option, button.gamescreen-button, button.main-menu,
+           button.dropdown-toggle, button.toggle-value) {
+      display: block;
+      background: none;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      text-align: inherit;
+      cursor: pointer;
+    }
+    .setting-value .toggle-value { min-width: 80px; text-align: center; }
+    #gameScreen #asteroidCanvas { position: absolute; top: 0; left: 0; }
+  </style>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/main.js" defer></script>
 </head>
 <body>
+
   <!-- Menu Screen -->
-  <div id="menuScreen" class="screen menu" style="display: flex; align-items: flex-start; justify-content: flex-start; text-align: left; padding: 20px; gap: 10px; flex-direction: column;">
+  <div id="menuScreen" class="screen menu" style="display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; text-align: left; padding: 20px; gap: 10px;">
     <h1>Galactic Recall Quiz Game</h1>
-    <div class="menu-option" onclick="showScreen('gameScreen')">🚀 Start Game</div>
-    <div class="menu-option" onclick="showScreen('settingsScreen')">⚙️ Settings</div>
-    <div class="menu-option" onclick="toggleFullscreen()">🖥️ Fullscreen</div>
-    <div class="menu-option" onclick="quitGame()">❌ Quit</div>
+    <button type="button" class="menu-option" onclick="showScreen('gameScreen')">🚀 Start Game</button>
+    <button type="button" class="menu-option" onclick="showScreen('settingsScreen')">⚙️ Settings</button>
+    <button type="button" class="menu-option" onclick="toggleFullscreen()">🖥️ Fullscreen</button>
+    <button type="button" class="menu-option" onclick="quitGame()">❌ Quit</button>
+
     <div id="authSection" style="margin-top: 30px; text-align: center; font-family: inherit;">
-    <div id="loginForm" style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
-      <input type="text" id="username" placeholder="Username"
-            style="padding: 8px 12px; border-radius: 5px; border: 1px solid #ccc; width: 200px;">
-      <input type="password" id="password" placeholder="Password"
-            style="padding: 8px 12px; border-radius: 5px; border: 1px solid #ccc; width: 200px;">
-      <div style="display: flex; gap: 10px;">
-        <button onclick="login()" style="padding: 8px 16px; border-radius: 5px; border: none; background: #4CAF50; color: white;">Login</button>
-        <button onclick="register()" style="padding: 8px 16px; border-radius: 5px; border: none; background: #2196F3; color: white;">Register</button>
+      <form id="loginForm" onsubmit="event.preventDefault(); login();" style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+        <input type="text" id="username" placeholder="Username" aria-label="Username" autocomplete="username"
+               style="padding: 8px 12px; border-radius: 5px; border: 1px solid #ccc; width: 200px;">
+        <input type="password" id="password" placeholder="Password" aria-label="Password" autocomplete="current-password"
+               style="padding: 8px 12px; border-radius: 5px; border: 1px solid #ccc; width: 200px;">
+        <div style="display: flex; gap: 10px;">
+          <button type="submit" style="padding: 8px 16px; border-radius: 5px; border: none; background: #4CAF50; color: white;">Login</button>
+          <button type="button" onclick="register()" style="padding: 8px 16px; border-radius: 5px; border: none; background: #2196F3; color: white;">Register</button>
+        </div>
+        <p id="authMessage" role="status" style="color: #f44336; margin-top: 5px;"></p>
+      </form>
+
+      <div id="userOptions" class="user-options">
+        <p id="welcomeUser" class="welcome-user"></p>
+        <button type="button" id="logoutButton" onclick="logout()" class="styled-button danger">🔒 Logout</button>
+        <button type="button" onclick="showQuestionBankScreen()" class="styled-button warning">📚 Manage Question Banks</button>
       </div>
-      <p id="authMessage" style="color: #f44336; margin-top: 5px;"></p>
     </div>
-
-<div id="userOptions" class="user-options">
-  <p id="welcomeUser" class="welcome-user"></p>
-
-  <button id="logoutButton" onclick="logout()" class="styled-button danger">
-    🔒 Logout
-  </button>
-
-  <button onclick="showQuestionBankScreen()" class="styled-button warning">
-    📚 Manage Question Banks
-  </button>
-</div>
-
-</div>
-
   </div>
 
   <!-- Game Screen -->
-<div id="gameScreen" class="screen game">
-  
-  <!-- HUD -->
-  <div id="hud">
-    <div>Score: <span id="score">0</span></div>
-    <div>Lives: <span id="lives">3</span></div>
-    <div>Level: <span id="level">1</span></div>
-  </div>
+  <div id="gameScreen" class="screen game">
+    <div id="hud">
+      <div>Score: <span id="score">0</span></div>
+      <div>Lives: <span id="lives">3</span></div>
+      <div>Level: <span id="level">1</span></div>
+    </div>
 
-  <!-- ✅ Mobile Dropdown Menu (Only visible via CSS on mobile) -->
-  <div id="mobileMenuToggle" class="dropdown-toggle" onclick="toggleMobileMenu()">☰</div>
-  <div id="mobileMenuOptions" class="dropdown-options">
-    <div class="gamescreen-button" onclick="showScreen('menuScreen')">Main Menu</div>
-    <div class="gamescreen-button" onclick="pauseGame()">Pause</div>
-    <div class="gamescreen-button" onclick="skipQuestion()">Skip Question</div>
-  </div>
+    <!-- Mobile menu (shown by CSS on small screens) -->
+    <button type="button" id="mobileMenuToggle" class="dropdown-toggle" aria-label="Game menu" onclick="toggleMobileMenu()">☰</button>
+    <div id="mobileMenuOptions" class="dropdown-options">
+      <button type="button" class="gamescreen-button" onclick="showScreen('menuScreen')">Main Menu</button>
+      <button type="button" class="gamescreen-button" onclick="pauseGame()">Pause</button>
+      <button type="button" class="gamescreen-button" onclick="skipQuestion()">Skip Question</button>
+    </div>
 
-  <!-- Desktop Buttons (hidden via CSS on mobile) -->
-  <div class="game-buttons">
-    <div class="gamescreen-button" onclick="showScreen('menuScreen')">Main Menu</div>
-    <div class="gamescreen-button" onclick="pauseGame()">Pause</div>
-    <div class="gamescreen-button" onclick="skipQuestion()">Skip Question</div>
-  </div>
+    <!-- Desktop buttons (hidden by CSS on small screens) -->
+    <div class="game-buttons">
+      <button type="button" class="gamescreen-button" onclick="showScreen('menuScreen')">Main Menu</button>
+      <button type="button" class="gamescreen-button" onclick="pauseGame()">Pause</button>
+      <button type="button" class="gamescreen-button" onclick="skipQuestion()">Skip Question</button>
+    </div>
 
-  <!-- Canvas & Input -->
-  <canvas id="asteroidCanvas"></canvas>
-  <input id="userInput" ... />
-  <button id="micButton"></button>
-</div>
+    <canvas id="asteroidCanvas"></canvas>
+    <input type="text" id="userInput" placeholder="Type your answer" aria-label="Your answer"
+           autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <button type="button" id="micButton" aria-label="Voice input"></button>
+  </div>
 
   <!-- Settings Screen -->
   <div id="settingsScreen" class="screen settings">
     <h1 style="margin-bottom: 30px;">Settings</h1>
-    <div class="main-menu" onclick="showScreen('menuScreen')">Main Menu</div>
+    <button type="button" class="main-menu" onclick="showScreen('menuScreen')">Main Menu</button>
     <div style="transform: scale(0.8); transform-origin: top center; width: 100%; display: flex; flex-direction: column; gap: 25px; align-items: center; max-width: 800px; padding: 0 10px;">
 
-      <!-- Lives -->
       <div class="setting-item">
         <span class="setting-label">Lives</span>
         <span class="setting-value">
-          <button id="livesMinus" onclick="changeSetting('lives', -1)">−</button>
+          <button type="button" id="livesMinus" aria-label="Fewer lives" onclick="changeSetting('lives', -1)">−</button>
           <span id="livesSetting">3</span>
-          <button id="livesPlus" onclick="changeSetting('lives', 1)">+</button>
+          <button type="button" id="livesPlus" aria-label="More lives" onclick="changeSetting('lives', 1)">+</button>
         </span>
       </div>
 
-      <!-- Lives Enabled -->
       <div class="setting-item">
         <span class="setting-label">Lives Enabled</span>
         <span class="setting-value">
-          <span id="livesEnabledSetting" onclick="toggleSetting('livesEnabled')">Yes</span>
+          <button type="button" class="toggle-value" id="livesEnabledSetting" onclick="toggleSetting('livesEnabled')">Yes</button>
         </span>
       </div>
 
-      <!-- Questions Per Level -->
       <div class="setting-item">
         <span class="setting-label">Questions Per Level</span>
         <span class="setting-value">
-          <button onclick="changeSetting('questionsPerLevel', -1)">−</button>
+          <button type="button" aria-label="Fewer questions per level" onclick="changeSetting('questionsPerLevel', -1)">−</button>
           <span id="questionsPerLevelSetting">7</span>
-          <button onclick="changeSetting('questionsPerLevel', 1)">+</button>
+          <button type="button" aria-label="More questions per level" onclick="changeSetting('questionsPerLevel', 1)">+</button>
         </span>
       </div>
 
-      <!-- Fall Speed -->
       <div class="setting-item">
         <span class="setting-label">Fall Speed</span>
         <span class="setting-value">
-          <input type="range" min="0" max="100" step="1" value="50" onchange="adjustedFallSpeed(this.value)" style="width: 150px;">
-          <!-- <span id="fallSpeedDisplay" style="margin-left: 10px;">1.00</span> -->
+          <input type="range" aria-label="Fall speed" min="0" max="100" step="1" value="50" oninput="adjustedFallSpeed(this.value)" style="width: 150px;">
         </span>
       </div>
 
-
-      <!-- Volume -->
       <div class="setting-item">
         <span class="setting-label">Volume</span>
         <span class="setting-value">
-          <input type="range" min="0" max="1" step="0.01" value="1" onchange="updateVolume(this.value)" style="width: 150px;">
-        </span>
-      </div>
-      
-      <!-- TTS Enabled -->
-      <div class="setting-item">
-        <span class="setting-label">Text to Speech</span>
-        <span class="setting-value">
-          <span id="ttsEnabledSetting" onclick="toggleSetting('ttsEnabled')">No</span>
+          <input type="range" aria-label="Volume" min="0" max="1" step="0.01" value="1" oninput="updateVolume(this.value)" style="width: 150px;">
         </span>
       </div>
 
-      <!-- TTS Language -->
       <div class="setting-item">
-        <span class="setting-label">TTS Language</span>
+        <span class="setting-label">Text to Speech</span>
+        <span class="setting-value">
+          <button type="button" class="toggle-value" id="ttsEnabledSetting" onclick="toggleSetting('ttsEnabled')">No</button>
+        </span>
+      </div>
+
+      <div class="setting-item">
+        <label class="setting-label" for="ttsLanguageSelector">TTS Language</label>
         <span class="setting-value">
           <select id="ttsLanguageSelector" onchange="updateTTSLanguage(this.value)">
             <option value="en-US">English (US)</option>
-            <option value="fil-PH">Tagalog (Filipino)</option>
+            <option value="fil-PH">Filipino</option>
             <option value="es-ES">Spanish</option>
           </select>
         </span>
       </div>
 
-      <!-- Voice Input Language -->
       <div class="setting-item">
-        <span class="setting-label">Voice Input Language</span>
+        <label class="setting-label" for="voiceInputLanguageSelector">Voice Input Language</label>
         <span class="setting-value">
           <select id="voiceInputLanguageSelector" onchange="updateVoiceInputLanguage(this.value)">
             <option value="en-US">English (US)</option>
@@ -159,79 +156,36 @@
           </select>
         </span>
       </div>
-
-      <!-- Upload CSV 
-      <div class="setting-item">
-        <span class="setting-label">Upload Questions</span>
-        <span class="setting-value" style="display: flex; align-items: center;">
-          <label for="csvUpload" style="
-            background-color: #444;
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            font-size: 0.6em;
-            border-radius: 8px;
-            cursor: pointer;
-            margin-right: 6px;
-          ">Upload CSV</label>
-          <input type="file" id="csvUpload" accept=".csv" onchange="handleCSVUpload(event)" style="display: none;">
-          <button onclick="showCSVHelp()" style="font-size: 12px; padding: 4px 8px; border-radius: 6px; background-color: #333; color: white; border: none; cursor: pointer;">Help</button>
-          <button onclick="showQuestionData()" style="font-size: 12px; padding: 4px 8px; border-radius: 6px; background-color: #333; color: white; border: none; cursor: pointer;">View Questions</button>
-        </span>
-      </div>
-
-      
-      <div id="csvStatus" style="
-        margin-top: 8px;
-        font-size: 14px;
-        color: lime;
-        opacity: 0;
-        transition: opacity 1s ease-in-out;
-        pointer-events: none;
-      "></div> -->
     </div>
   </div>
 
-  <!-- Pause Screen (moved outside settings screen) -->
+  <!-- Pause Screen -->
   <div id="pauseScreen" class="screen pause-screen">
     <div class="pause-content">
-      <div class="main-menu" onclick="resumeGame()">Resume</div>
+      <button type="button" class="main-menu" onclick="resumeGame()">Resume</button>
     </div>
   </div>
 
+  <!-- Question Bank Screen -->
+  <div id="questionBankScreen" class="screen" style="background-color: #111; color: white;">
+    <h2>📚 Manage Question Banks</h2>
 
-<!-- Question Bank Screen -->
-<div id="questionBankScreen" class="screen" style="background-color: #111; color: white;">
-  <h2>📚 Manage Question Banks</h2>
+    <label for="bankList">Select Bank:</label>
+    <select id="bankList" onchange="loadSelectedBank()" style="width: 100%; padding: 8px; max-width: 500px;"></select>
 
-  <label>Select Bank:</label>
-  <select id="bankList" onchange="loadSelectedBank()" style="width: 100%; padding: 8px; max-width: 500px;"></select>
+    <label for="bankEditor">Edit Questions (CSV format: question,answer):</label>
+    <textarea id="bankEditor" rows="10" style="width: 100%; max-width: 500px; padding: 10px; font-family: monospace;" placeholder="Capital of France?,Paris"></textarea>
 
-  <label>Edit Questions (CSV format: question,answer):</label>
-  <textarea id="bankEditor" rows="10" style="width: 100%; max-width: 500px; padding: 10px; font-family: monospace;" placeholder="Capital of France?,Paris"></textarea>
+    <input id="bankNameInput" type="text" placeholder="Bank Name" aria-label="Bank name" style="width: 100%; max-width: 500px; padding: 8px;">
 
-  <input id="bankNameInput" type="text" placeholder="Bank Name" style="width: 100%; max-width: 500px; padding: 8px;" />
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px;">
+      <button type="button" onclick="saveCurrentBank()" style="padding: 10px; background: #4CAF50; color: white; border: none; border-radius: 5px;">💾 Save Bank</button>
+      <button type="button" onclick="loadBankForGame()" style="padding: 10px; background: #2196F3; color: white; border: none; border-radius: 5px;">▶️ Load into Game</button>
+      <button type="button" onclick="showScreen('menuScreen')" style="padding: 10px; background: #9E9E9E; color: white; border: none; border-radius: 5px;">⬅ Back to Menu</button>
+    </div>
 
-  <!-- Buttons -->
-  <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px;">
-    <button onclick="saveCurrentBank()" style="padding: 10px; background: #4CAF50; color: white; border: none; border-radius: 5px;">💾 Save Bank</button>
-    <button onclick="loadBankForGame()" style="padding: 10px; background: #2196F3; color: white; border: none; border-radius: 5px;">▶️ Load into Game</button>
-    <button onclick="showScreen('menuScreen')" style="padding: 10px; background: #9E9E9E; color: white; border: none; border-radius: 5px;">⬅ Back to Menu</button>
+    <p id="bankMessage" role="status" style="color: lightgreen; font-weight: bold; margin-top: 20px; text-align: center;"></p>
   </div>
-
-  <!-- Bank Message (now truly underneath) -->
-  <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px;">
-    <p id="bankMessage" style="color: lightgreen; font-weight: bold; margin-top: 10px;"></p>
-  </div>
-</div>
 
 </body>
-<script src="js/main.js" defer></script>
 </html>
-
-
-
-
-
-
-
